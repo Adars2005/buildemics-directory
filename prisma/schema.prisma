@@ -1,0 +1,93 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  STUDENT
+  ADMIN
+}
+
+enum UploadStatus {
+  PROCESSING
+  READY
+  FAILED
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  passwordHash String
+  role         Role      @default(STUDENT)
+  createdAt    DateTime  @default(now())
+  profile      Profile?
+  uploads      Upload[]
+  drafts       ProfileDraft[]
+}
+
+model Profile {
+  id             String    @id @default(cuid())
+  userId         String    @unique
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  slug           String    @unique
+  fullName       String
+  headline       String
+  location       String?
+  school         String?
+  grade          String?
+  bio            String
+  researchSummary String?
+  links          Json      @default("{}")
+  skills         String[]
+  projects       Json      @default("[]")
+  research       Json      @default("[]")
+  activities     Json      @default("[]")
+  avatarHue      Int       @default(260)
+  featured       Boolean   @default(false)
+  consentGiven   Boolean   @default(false)
+  consentAt      DateTime?
+  consentVersion String?
+  published      Boolean   @default(false)
+  publishedAt    DateTime?
+  searchText     String    @default("")
+  aiModel        String?
+  aiGeneratedAt  DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([published, featured])
+  @@index([searchText])
+}
+
+model Upload {
+  id            String       @id @default(cuid())
+  userId        String
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  filename      String
+  mimeType      String
+  size          Int
+  data          Bytes?
+  extractedText String       @default("")
+  status        UploadStatus @default(PROCESSING)
+  error         String?
+  createdAt     DateTime     @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model ProfileDraft {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  data      Json
+  status    String   @default("DRAFT")
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
