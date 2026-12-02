@@ -123,7 +123,10 @@ export async function mutateDatabase<T>(fn: (db: Database) => Promise<T> | T): P
 export async function createSeedDatabase(): Promise<Database> {
   const now = new Date().toISOString();
   const demoHash = await bcrypt.hash(process.env.DEMO_STUDENT_PASSWORD || "BuildemicsDemo!2026", 10);
-  const adminHash = await bcrypt.hash(process.env.SEED_ADMIN_PASSWORD || "BuildemicsAdmin!2026", 10);
+  const adminHash = await bcrypt.hash(
+    process.env.SEED_ADMIN_PASSWORD || "local-admin-dev-only-change-me",
+    10,
+  );
   const otherHash = await bcrypt.hash("disabled-seed-account-" + Math.random(), 10);
 
   const users: UserRecord[] = [];
